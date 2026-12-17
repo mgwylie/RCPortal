@@ -8,7 +8,7 @@ audience: rcp
 A workflow template defines a request you send repeatedly, such as an annual report data request, a document list or a draft review. It has:
 - **Questions:** sections of items. An item can be text, a number, currency, a date, a choice, yes/no, a file request, a table, or information text. Items can be **required**, **RCP only**, or shown only when a condition is true (`visibleIf`).
 - **Settings:**
-  - which **task line types** the template is suggested for
+  - which **sub-services** (task line types – the task line's Sub-Service Code in Navision) the template is suggested for
   - days to respond
   - reminders: clients every *N* days up to *M* times; RCP alerts after *N* days
 - **Outputs:** Word, PDF, Excel or data tables made from the answers when the worksheet is approved, optionally saved to the job folder.

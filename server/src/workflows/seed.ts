@@ -1,6 +1,11 @@
 import { db, insertId } from '../db/knex.js';
 import { Definition, SCHEMA } from './definition.js';
 import type { WorkflowDoc } from './xml.js';
+import { config } from '../config.js';
+
+/** Sample sub-service codes exist only in the development data; with real Navision data an administrator attaches the
+ *  workflows to RCP's Sub-Service Codes (Workflows › template › sub-services). */
+const sample = (codes: string[]) => (config.nav.mode === 'fake' ? codes : []);
 
 /**
  * Workflows installed on first start (each only when its key is missing). The first one is the requirements
@@ -29,7 +34,7 @@ export const OPS_REQUIREMENTS: WorkflowDoc = {
           { value: 'incident', label: 'Incident / accident reporting' }, { value: 'oq', label: 'Operator qualification' }, { value: 'pap', label: 'Public awareness' },
           { value: 'audit', label: 'Compliance audits / inspections' }, { value: 'om', label: 'O&M / emergency manuals' }, { value: 'eng', label: 'Engineering / design' }, { value: 'other', label: 'Other' }] },
         { id: 'areasOther', type: 'text', label: 'Other kinds of work', visibleIf: '"other" in answers.areas' },
-        { id: 'taskTypes', type: 'textarea', label: 'Which Navision job tasks (or task types) do these requests belong to?', help: 'Workflows can be offered automatically for certain task line types.' },
+        { id: 'taskTypes', type: 'textarea', label: 'Which Navision job tasks or sub-services do these requests belong to?', help: 'Workflows can be offered automatically for task lines with certain Sub-Service Codes.' },
         { id: 'jobsPerYear', type: 'number', label: 'About how many client jobs a year involve these requests?' },
       ] },
       { id: 'worksheets', title: 'Your worksheets and requests', description: 'List every worksheet, questionnaire, data request or document request you send to clients.', items: [
@@ -93,7 +98,7 @@ export const OPS_REQUIREMENTS: WorkflowDoc = {
 
 export function sampleWorkflowDoc(): WorkflowDoc {
   return {
-    key: 'gd-annual-report-data', name: 'Gas distribution annual report – data request', taskTypes: ['DATA'],
+    key: 'gd-annual-report-data', name: 'Gas distribution annual report – data request', taskTypes: sample(['DATA']),
     description: 'Confirms the client\'s annual report data, prefilled from PHMSA.',
     definition: {
       schema: SCHEMA, kind: 'worksheet', activityType: 'worksheet', title: 'Annual report data – please confirm', dueDays: 21,
@@ -119,7 +124,7 @@ export function sampleWorkflowDoc(): WorkflowDoc {
 }
 
 const DOC_REQUEST: WorkflowDoc = {
-  key: 'document-request', name: 'Document request', taskTypes: ['DATA'], description: 'Asks the client for a list of documents (files).',
+  key: 'document-request', name: 'Document request', taskTypes: sample(['DATA']), description: 'Asks the client for a list of documents (files).',
   definition: {
     schema: SCHEMA, kind: 'file_request', activityType: 'client_files', title: 'Documents needed', dueDays: 14,
     tickler: { clientEveryDays: 7, clientMax: 3, rcpAfterDays: 14, rcpEveryDays: 7, rcpRoles: ['project_manager'] },
@@ -134,7 +139,7 @@ const DOC_REQUEST: WorkflowDoc = {
 };
 
 const REVIEW: WorkflowDoc = {
-  key: 'draft-review', name: 'Draft for client review', taskTypes: ['REVIEW'], description: 'Sends a draft for review; the client approves it or returns changes.',
+  key: 'draft-review', name: 'Draft for client review', taskTypes: sample(['REVIEW']), description: 'Sends a draft for review; the client approves it or returns changes.',
   definition: {
     schema: SCHEMA, kind: 'review', activityType: 'review', title: 'Please review the draft', dueDays: 10,
     tickler: { clientEveryDays: 5, clientMax: 2, rcpAfterDays: 10, rcpEveryDays: 5, rcpRoles: ['project_manager'] },

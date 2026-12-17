@@ -33,4 +33,4 @@ Every activity has a **History**: who did what and when, including e-mails sent,
 
 ## Client contacts
 
-The *Client contacts* tab lists the job's contacts from Navision. Turn **portal access** on for each person who should use the portal, and off to remove their access immediately.
+The *Client contacts* tab lists the job's contacts from Navision. Nobody has portal access until you turn it on: turn **portal access** on for each person who should use the portal, and off to remove their access immediately.

@@ -7,7 +7,6 @@ $AdminEmails               = @('admin@rcp.com')              # initial RCPortal 
 $RcpEmailDomains           = @('rcp.com')                    # e-mail domains of RCP staff
 $MailSharedMailbox         = @{ test = 'portal-test@rcp.com'; prod = 'portal@rcp.com' }   # sender of automated e-mail
 $NavApiUrl                 = 'https://<navision-api-host>'   # the SAME Navision API in test and production (read-only use)
-$PhmsaDbMode               = 'owned'                         # owned = RCPortal's own PHMSA database | shared = CrawfishDimple's
 $ExistingPlanName          = ''                              # existing Linux App Service plan ('' = create one per environment)
 $ExistingPlanResourceGroup = ''
 $AppServiceSku             = @{ test = 'B1'; prod = 'P0v3' } # size of NEW plans
@@ -25,8 +24,8 @@ $ExtraAppSettings          = @{ test = @{}; prod = @{} }     # optional extra en
 #   and e-mail domain. The script adds the redirect URI, the Outlook add-in API (access_as_user, pre-authorised for
 #   Office) and the delegated Microsoft Graph permissions; a Global or Privileged Role administrator must grant
 #   admin consent (the script tries; otherwise Entra admin center › App registrations › API permissions).
-# • $PhmsaDbMode = 'shared': also set PHMSA_SQL_SERVER and PHMSA_SQL_DATABASE in $ExtraAppSettings and grant the web
-#   app access in CrawfishDimple's database (infra/grant-sql-access.sql, bottom).
+# • PHMSA data: each environment has its own RCPortalPhmsa database, filled by RCPortal's weekly PHMSA import.
+#   RCPortal does not connect to CrawfishDimple.
 # • $ExtraAppSettings options: ADMINS_SEE_ALL_JOBS, NAV_SYNC_HOURS, NAV_API_MAP, MAX_UPLOAD_MB, WORKSHEET_LINK_DAYS,
 #   MAGIC_LINK_MINUTES, SESSION_IDLE_MINUTES, SESSION_MAX_HOURS, MAIL_REPLY_TO, PHMSA_WEEKLY_IMPORT (docs/DEPLOYMENT.md §7).
 

@@ -2,7 +2,7 @@
 // twice with the same template: once with environmentName 'test', once with 'prod'.
 //  • Linux App Service (Node.js) with a system-assigned managed identity
 //  • Azure SQL – Microsoft Entra authentication only; the web app connects with its managed identity
-//      - database RCPortal (portal data) and, when RCPortal owns its PHMSA data, database RCPortalPhmsa
+//      - database RCPortal (portal data) and database RCPortalPhmsa (RCPortal's own PHMSA data)
 //  • Storage account – private blobs, shared keys disabled, managed-identity access only
 //      - container "staging": client uploads awaiting malware scan and RCP approval
 //      - container "shared":  read-only, versioned copies of files shared with clients
@@ -10,7 +10,8 @@
 //  • Key Vault (RBAC) for the secrets; App Service settings reference them (@Microsoft.KeyVault(...))
 //  • User-assigned identity with GitHub OIDC federated credentials, used by GitHub Actions to deploy (no passwords)
 // Navision and SharePoint are not Azure resources here: Navision is reached through its API (same settings in test
-// and production), SharePoint through Microsoft Graph with each user's own access.
+// and production), SharePoint through Microsoft Graph with each user's own access. RCPortal has no connection to
+// CrawfishDimple (its PHMSA code is built in; its PHMSA data is RCPortal's own).
 
 param location string = resourceGroup().location
 @allowed([ 'test', 'prod' ])
@@ -22,9 +23,6 @@ param appServiceSku string = 'B1'
 param existingPlanId string = ''
 param sqlServerName string
 param sqlDatabaseName string = 'RCPortal'
-@description('PHMSA database: "owned" creates RCPortalPhmsa on this server; "shared" uses CrawfishDimple\'s database (set PHMSA_SQL_SERVER / PHMSA_SQL_DATABASE in extraAppSettings).')
-@allowed([ 'owned', 'shared' ])
-param phmsaDbMode string = 'owned'
 param phmsaDatabaseName string = 'RCPortalPhmsa'
 param storageAccountName string
 param keyVaultName string
@@ -85,9 +83,8 @@ var baseAppSettings = [
   { name: 'SQL_SERVER', value: sqlServer.properties.fullyQualifiedDomainName }
   { name: 'SQL_DATABASE', value: sqlDatabaseName }
   { name: 'SQL_AUTH', value: 'msi' }
-  { name: 'PHMSA_DB_MODE', value: phmsaDbMode }
   { name: 'PHMSA_DB_CLIENT', value: 'mssql' }
-  { name: 'PHMSA_SQL_DATABASE', value: phmsaDbMode == 'owned' ? phmsaDatabaseName : '' }
+  { name: 'PHMSA_SQL_DATABASE', value: phmsaDatabaseName }
   { name: 'NAV_API_URL', value: navApiUrl }
   { name: 'NAV_BEARER_TOKEN', value: '@Microsoft.KeyVault(SecretUri=${kv}/nav-bearer-token)' }
   { name: 'SHAREPOINT_MODE', value: 'graph' }
@@ -228,7 +225,7 @@ resource sqlBackup 'Microsoft.Sql/servers/databases/backupShortTermRetentionPoli
   properties: { retentionDays: isProd ? 35 : 7, diffBackupIntervalInHours: 12 }
 }
 
-resource phmsaDb 'Microsoft.Sql/servers/databases@2023-08-01-preview' = if (phmsaDbMode == 'owned') {
+resource phmsaDb 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   parent: sqlServer
   name: phmsaDatabaseName
   location: location

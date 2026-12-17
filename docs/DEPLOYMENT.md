@@ -20,7 +20,7 @@ GitHub push to the deploy branch
 - Admin rights on the GitHub repository `mgwylie/RCPortal`.
 - Read access to the CrawfishDimple repository for the build. See §6.
 - The Navision API URL and bearer token used by TimeEntry2026.
-- The three new Navision functions installed. See §3.
+- The four new Navision functions installed. See §3.
 
 ## 2. Settings
 
@@ -50,9 +50,9 @@ Names derived for each environment (`<env>` is `test` or `prod`):
 
 ## 3. Navision
 
-Install `nav/RCPPortalJobList.sql`, `nav/RCPPortalJobTeam.sql` and `nav/RCPPortalContactJobs.sql` in the Navision database. `nav/README.md` has the details.
+Install `nav/RCPPortalJobList.sql`, `nav/RCPPortalJobTaskSubService.sql`, `nav/RCPPortalJobTeam.sql` and `nav/RCPPortalContactJobs.sql` in the Navision database. `nav/README.md` has the details.
 
-These are three new read-only functions. **Advise the Navision database owner before installing them**: no existing Navision object changes. If the API only exposes functions listed in its map, add the three functions to it.
+These are four new read-only functions. **Advise the Navision database owner before installing them**: no existing Navision object changes. If the API only exposes functions listed in its map, add the four functions to it.
 
 ## 4. Provision Azure
 
@@ -147,7 +147,7 @@ The template sets all of these settings. Change them in `config.ps1` (`$ExtraApp
 | `ENTRA_EXTERNAL_AUTHORITY` | `organizations` (default) or `common` to also allow personal Microsoft accounts for clients |
 | `RCP_EMAIL_DOMAINS`, `BOOTSTRAP_ADMIN_EMAILS` | RCP's domains; first administrators |
 | `DB_CLIENT=mssql`, `SQL_SERVER`, `SQL_DATABASE`, `SQL_AUTH=msi` | Portal database |
-| `PHMSA_DB_MODE`, `PHMSA_SQL_SERVER`, `PHMSA_SQL_DATABASE` | PHMSA database. `owned` = `RCPortalPhmsa`, imported weekly by RCPortal. `shared` = CrawfishDimple's database. |
+| `PHMSA_SQL_DATABASE` (`RCPortalPhmsa`), `PHMSA_WEEKLY_IMPORT` (true) | RCPortal's own PHMSA database and its weekly PHMSA download. RCPortal never connects to CrawfishDimple. |
 | `NAV_API_URL`, `NAV_BEARER_TOKEN`, `NAV_API_MAP`, `NAV_SYNC_HOURS`, `NAV_DOMAIN_PREFIX` | Navision API (as TimeEntry2026) |
 | `SHAREPOINT_MODE=graph` | SharePoint through Graph with the user's access |
 | `STORAGE_KIND=azure`, `AZURE_STORAGE_ACCOUNT_URL` | Blob storage (managed identity) |
@@ -161,8 +161,6 @@ In production, the app **refuses to start** if a setting is insecure or missing 
 Portal settings that administrators change in **Admin › Settings** (stored in the database):
 - client data subfolder name
 - one subfolder per activity
-- default contact access
-- the task line type field
 - default response days
 - the e-mail footer
 - listing the whole job folder
@@ -186,7 +184,7 @@ node scripts/addin-manifest.mjs production https://rcportal-prod.azurewebsites.n
 1. Open the site and sign in as one of `BOOTSTRAP_ADMIN_EMAILS`.
 2. Under **Admin › Status**, check the database, Navision, storage, scanning, mail, SharePoint and the PHMSA database.
 3. **Admin › Navision › Sync now**: jobs appear for the users on each job's team.
-4. **Admin › PHMSA data** (owned mode): start the first PHMSA download. The weekly import then runs by itself.
+4. **Admin › PHMSA data**: start the first PHMSA download into RCPortal's own PHMSA database. The weekly import then runs by itself.
 5. Upload the EICAR test file (`X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*`, saved as a .txt) as a client in **test**. It must be quarantined.
 6. `scripts/azure/4-show-status.ps1` shows health, build and Key Vault state.
 

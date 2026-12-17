@@ -5,7 +5,6 @@ import { ah, HttpError } from '../errors.js';
 import { clientJobs, jobAccess, rcpJobNos, requireRcpMode } from '../access.js';
 import { jobContacts } from '../nav/sync.js';
 import { logAction } from '../log.js';
-import { getBool } from '../settings.js';
 import { activityAccess, createActivity, jobActivities, DONE } from '../services/activities.js';
 import { ACTIVITY_TYPES } from '../workflows/definition.js';
 
@@ -67,11 +66,10 @@ jobsRouter.get('/jobs/:jobNo/contacts', ah(async (req, res) => {
   requireRcpMode(access);
   const contacts = await jobContacts(access.jobNo, req.query.fresh === '1');
   const rows = await db('job_contact_access').where({ job_no: access.jobNo });
-  const def = await getBool('contactAccessDefault');
   const lastSeen = await db('users').whereIn('email', contacts.map((c) => c.email).filter(Boolean)).select('email', 'last_login_at');
   res.json(contacts.map((c) => {
     const r = rows.find((x: any) => x.contact_no === c.contactNo);
-    return { ...c, portalAccess: r ? !!r.enabled : def, explicit: !!r, lastSignIn: lastSeen.find((u: any) => u.email === c.email)?.last_login_at ?? null };
+    return { ...c, portalAccess: !!r?.enabled, lastSignIn: lastSeen.find((u: any) => u.email === c.email)?.last_login_at ?? null };
   }));
 }));
 jobsRouter.put('/jobs/:jobNo/contacts/:contactNo', ah(async (req, res) => {

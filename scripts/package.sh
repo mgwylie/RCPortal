@@ -23,7 +23,7 @@ cp -r "$ROOT/shared/crawfishdimple/server/dist" "$OUT/shared/crawfishdimple/serv
 cp -r "$ROOT/shared/crawfishdimple/server/assets" "$OUT/shared/crawfishdimple/server/assets"
 cp -r "$ROOT/shared/crawfishdimple/docs/help" "$OUT/shared/crawfishdimple/docs/help"
 cp "$ROOT/shared/crawfishdimple/COMMIT" "$OUT/shared/crawfishdimple/COMMIT"
-# PHMSA's historical incident files, loaded once when RCPortal owns its PHMSA database (PHMSA_DB_MODE=owned)
+# PHMSA's historical incident files, loaded once into RCPortal's own PHMSA database
 mkdir -p "$OUT/data/phmsa" && cp "$ROOT"/shared/crawfishdimple/reference/incident_gas_distribution_*.zip "$OUT/data/phmsa/" 2>/dev/null || true
 # Outlook add-in manifests (test and production) – downloadable by administrators from /addin/
 mkdir -p "$OUT/public/addin" && cp "$ROOT"/outlook-addin/manifest.*.xml "$OUT/public/addin/" 2>/dev/null || true

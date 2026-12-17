@@ -1,7 +1,6 @@
 import { db, insertId } from '../db/knex.js';
 import { config } from '../config.js';
 import { nav } from './navision.js';
-import { getSetting } from '../settings.js';
 
 /**
  * Refreshes the read-only Navision cache (jobs, tasks, team) – delete and reload in one transaction, like RCPTime2026's
@@ -20,7 +19,6 @@ async function doSync(userId?: number) {
   try {
     const [jobs, tasks, team] = await Promise.all([nav.jobs(), nav.tasks(), nav.team()]);
     log.push(`Received ${jobs.length} jobs, ${tasks.length} job tasks, ${team.length} team rows`);
-    const taskField = await getSetting('taskTypeField');
     const at = new Date();
     await db.transaction(async (t) => {
       await t('nav_job_team').delete();
@@ -33,7 +31,7 @@ async function doSync(userId?: number) {
       const seen = new Set<string>();
       const taskRows = tasks.filter((x) => { const k = `${x.jobNo}|${x.taskNo}`; if (seen.has(k)) return false; seen.add(k); return true; }).map((x) => ({
         job_no: x.jobNo, task_no: x.taskNo, description: x.description.slice(0, 250),
-        task_type: String((taskField !== 'TaskType' && (x.raw as any)?.[taskField]) || x.taskType || '').slice(0, 60), is_active: x.isActive,
+        task_type: x.taskType.slice(0, 60) || null, task_type_name: x.taskTypeName.slice(0, 120) || null, is_active: x.isActive,
       }));
       for (const part of chunks(taskRows, 100)) await t('nav_job_tasks').insert(part);
       const seenT = new Set<string>();

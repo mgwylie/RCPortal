@@ -8,6 +8,7 @@ import { logAction } from '../log.js';
 import { requireAdmin } from './guards.js';
 import { allSettings, setSetting, SETTINGS, SettingName } from '../settings.js';
 import { lastSync, syncNavision, clearContactCache } from '../nav/sync.js';
+import { nav } from '../nav/navision.js';
 import { handleScanEvents, pollScanResults } from '../storage/scan.js';
 import { runTicklers } from '../services/ticklers.js';
 import { cdAvailable } from '../phmsa/bridge.js';
@@ -20,7 +21,7 @@ adminRouter.get('/status', ah(async (_req, res) => {
   const counts = async (t: string) => Number((await db(t).count({ n: '*' }).first())?.n || 0);
   res.json({
     environment: config.environment, build: config.build, authMode: config.authMode, problems: config.environment === 'production' ? productionProblems() : [],
-    modes: { nav: config.nav.mode, sharePoint: config.sharePointMode, storage: config.storage.kind, scan: config.scanMode, mail: config.mail.provider, phmsaDb: config.phmsaDb.mode, phmsaInstalled: cdAvailable() },
+    modes: { nav: config.nav.mode, sharePoint: config.sharePointMode, storage: config.storage.kind, scan: config.scanMode, mail: config.mail.provider, phmsaInstalled: cdAvailable() },
     lastNavSync: await lastSync(),
     counts: { jobs: await counts('nav_jobs'), activities: await counts('activities'), worksheets: await counts('worksheets'), users: await counts('users'), pendingUploads: Number((await db('staged_uploads').where({ status: 'pending' }).count({ n: '*' }).first())?.n || 0) },
   });
@@ -54,6 +55,17 @@ adminRouter.put('/users/:id', ah(async (req, res) => {
   const upd: any = {};
   if (b.isAdmin !== undefined) { if (u.kind !== 'rcp' && b.isAdmin) throw new HttpError(400, 'Only RCP users can be administrators'); upd.is_admin = !!b.isAdmin; }
   if (b.isActive !== undefined) upd.is_active = !!b.isActive;
+  // Link an RCP user to their Navision resource when their sign-in address is not their Navision User ID (an alias) –
+  // RCPTime2026's Users.ResourceNo; the sign-in lookup then falls back to it (nav.resourceFor).
+  if (b.resourceNo !== undefined) {
+    if (u.kind !== 'rcp') throw new HttpError(400, 'Only RCP users have a Navision resource');
+    const no = String(b.resourceNo || '').trim();
+    if (no) {
+      const r = await nav.resourceFor('', no);
+      if (!r) throw new HttpError(400, `Navision has no resource ${no}`);
+      upd.nav_resource_no = r.resourceNo;
+    } else upd.nav_resource_no = null;
+  }
   if (u.id === req.user!.id && (upd.is_admin === false || upd.is_active === false)) throw new HttpError(400, 'You cannot remove your own administrator access');
   await db('users').where({ id: u.id }).update(upd);
   await logAction(req.user, { action: 'admin.user', details: { userId: u.id, email: u.email, ...b } });

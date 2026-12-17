@@ -3,7 +3,6 @@ import { config } from './config.js';
 import { HttpError } from './errors.js';
 import { nav } from './nav/navision.js';
 import { jobContacts } from './nav/sync.js';
-import { getBool } from './settings.js';
 import type { PortalUser } from './types.js';
 
 /**
@@ -12,7 +11,7 @@ import type { PortalUser } from './types.js';
  *              Opportunity Team of the opportunity the job was created from (nav_job_team, from Navision);
  *              administrators see every job when ADMINS_SEE_ALL_JOBS (default) – audited by the routes.
  *  Client mode the user's e-mail is on the job's contact list in Navision and portal access is on for that contact
- *              (job_contact_access; default per Admin › Settings). Works the same for an RCP employee who is a job
+ *              (job_contact_access – off until an RCP user turns it on). Works the same for an RCP employee who is a job
  *              contact – they switch to client mode to see the job as the client does.
  */
 export interface JobAccess { jobNo: string; mode: 'rcp' | 'client'; roles: string[]; contactNo?: string; viaAdmin?: boolean }
@@ -31,11 +30,7 @@ export async function clientJobs(email: string): Promise<{ jobNo: string; contac
   const listed = await nav.jobsForContactEmail(e);
   if (!listed.length) return [];
   const rows = await db('job_contact_access').whereIn('job_no', listed.map((l) => l.jobNo));
-  const def = await getBool('contactAccessDefault');
-  return listed.filter((l) => {
-    const r = rows.find((x: any) => x.job_no === l.jobNo && x.contact_no === l.contactNo);
-    return r ? !!r.enabled : def;
-  });
+  return listed.filter((l) => !!rows.find((x: any) => x.job_no === l.jobNo && x.contact_no === l.contactNo && x.enabled));
 }
 
 export async function jobAccess(user: PortalUser | undefined, jobNo: string): Promise<JobAccess> {
@@ -52,8 +47,7 @@ export async function jobAccess(user: PortalUser | undefined, jobNo: string): Pr
   const contact = (await jobContacts(jobNo)).find((c) => c.email && c.email === user.email.toLowerCase());
   if (!contact) throw new HttpError(403, 'You do not have access to this job.');
   const row = await db('job_contact_access').where({ job_no: jobNo, contact_no: contact.contactNo }).first();
-  const enabled = row ? !!row.enabled : await getBool('contactAccessDefault');
-  if (!enabled) throw new HttpError(403, 'Portal access for this job has not been turned on for you. Please contact your RCP project manager.');
+  if (!row?.enabled) throw new HttpError(403, 'Portal access for this job has not been turned on for you. Please contact your RCP project manager.');
   return { jobNo, mode: 'client', roles: ['client'], contactNo: contact.contactNo };
 }
 

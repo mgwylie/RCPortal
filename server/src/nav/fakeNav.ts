@@ -13,9 +13,9 @@ export const fakeData = {
   ] as NavJob[],
   tasks: [
     ...['26-1001', '26-1002', '26-2001'].flatMap((j) => [
-      { jobNo: j, taskNo: '100', description: 'Data collection', taskType: 'DATA', isActive: true, raw: {} },
-      { jobNo: j, taskNo: '200', description: 'Analysis and report', taskType: 'REPORT', isActive: true, raw: {} },
-      { jobNo: j, taskNo: '300', description: 'Client review and final', taskType: 'REVIEW', isActive: true, raw: {} },
+      { jobNo: j, taskNo: '100', description: 'Data collection', taskType: 'DATA', taskTypeName: 'Data collection', isActive: true },
+      { jobNo: j, taskNo: '200', description: 'Analysis and report', taskType: 'REPORT', taskTypeName: 'Reporting', isActive: true },
+      { jobNo: j, taskNo: '300', description: 'Client review and final', taskType: 'REVIEW', taskTypeName: 'Review', isActive: true },
     ]),
   ] as NavTask[],
   team: [
@@ -60,5 +60,10 @@ export const fakeNav: NavSource = {
     const e = String(email).toLowerCase();
     return Object.entries(fakeData.contacts).flatMap(([jobNo, cs]) => cs.filter((c) => c.email === e).map((c) => ({ jobNo, contactNo: c.contactNo })));
   },
-  async resourceByEmail(email) { return fakeData.resources.find((r) => r.email === String(email).toLowerCase()) ?? null; },
+  async resourceFor(email, knownResourceNo) {
+    const byName = fakeData.resources.find((r) => r.email === String(email).toLowerCase());
+    if (byName) return { resourceNo: byName.resourceNo, name: byName.name, userId: `RCPINC\\${byName.email.split('@')[0]}` };
+    const byNo = knownResourceNo ? fakeData.resources.find((r) => r.resourceNo === knownResourceNo) : undefined;
+    return byNo ? { resourceNo: byNo.resourceNo, name: byNo.name, userId: `RCPINC\\${byNo.email.split('@')[0]}`, byResourceNo: true } : null;
+  },
 };

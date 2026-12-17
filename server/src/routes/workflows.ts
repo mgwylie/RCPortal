@@ -48,7 +48,11 @@ workflowsRouter.get('/workflows', ah(async (req, res) => {
   })));
 }));
 workflowsRouter.get('/workflows/task-types', ah(async (_req, res) => {
-  res.json((await db('nav_job_tasks').whereNotNull('task_type').distinct('task_type').orderBy('task_type')).map((r: any) => r.task_type).filter(Boolean));
+  // task line types = the Sub-Service Codes on the job task lines (Navision), with their names
+  const rows = await db('nav_job_tasks').whereNotNull('task_type').distinct('task_type', 'task_type_name').orderBy('task_type');
+  const seen = new Map<string, string>();
+  for (const r of rows as any[]) if (r.task_type && !seen.get(r.task_type)) seen.set(r.task_type, r.task_type_name || '');
+  res.json([...seen].map(([code, name]) => ({ code, name })));
 }));
 workflowsRouter.get('/workflows/phmsa-fields', ah(async (_req, res) => {
   try { res.json(await phmsaFieldCatalogue()); } catch (e: any) { res.json([]); }

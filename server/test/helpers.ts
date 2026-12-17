@@ -10,7 +10,7 @@ import path from 'node:path';
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rcportal-test-'));
 Object.assign(process.env, {
   NODE_ENV: 'test', RCPORTAL_ENVIRONMENT: 'test', AUTH_MODE: 'dev', DB_CLIENT: 'sqlite', SQLITE_FILE: path.join(dir, 'rcportal.sqlite'),
-  PHMSA_DB_MODE: 'owned', PHMSA_DB_CLIENT: 'sqlite', PHMSA_SQLITE_FILE: path.join(dir, 'phmsa.sqlite'), PHMSA_WEEKLY_IMPORT: 'false',
+  PHMSA_DB_CLIENT: 'sqlite', PHMSA_SQLITE_FILE: path.join(dir, 'phmsa.sqlite'), PHMSA_WEEKLY_IMPORT: 'false',
   NAV_MODE: 'fake', SHAREPOINT_MODE: 'local', SHAREPOINT_LOCAL_ROOT: path.join(dir, 'sp'), STORAGE_KIND: 'local', STORAGE_LOCAL_ROOT: path.join(dir, 'blobs'),
   SCAN_MODE: 'none', SCAN_WEBHOOK_KEY: 'test-hook-key', MAIL_PROVIDER: 'log', SCHEDULERS: 'false', BOOTSTRAP_ADMIN_EMAILS: 'admin@rcp.com',
   BASE_URL: 'http://localhost', CLIENT_DIST: path.join(dir, 'no-client'), PORT: '0',

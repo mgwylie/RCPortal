@@ -8,17 +8,21 @@ import { fakeNav } from './fakeNav.js';
  *  Jobs            RCPPortalJobList            (new TVF, nav/RCPPortalJobList.sql): job, customer, corporation
  *                                               (the "parent customer"), opportunity, job SharePoint folder
  *  Job tasks       RCPTimeJobTaskList          (RCPTime2026's existing TVF – same pull as RCPTime)
+ *  Task line type  RCPPortalJobTaskSubService  (new TVF): each task line's Sub-Service Code (Job Task field 50008)
+ *                                               and its name – the "task line type" workflows are offered for
  *  Job team        RCPPortalJobTeam            (new TVF): Executive, Director, Project Manager of the job and the
  *                                               Opportunity Team of the opportunity the job was created from
  *  Job contacts    RCPTime2026OpportunityContacts(*, JobNo) (existing TVF – the Job Card's contact list)
  *  Contact's jobs  RCPPortalContactJobs(Email) (new TVF): the same contact lists, looked up by e-mail address
- *  RCP resources   Resources page by User ID (as RCPTime2026 navPermissions.fetchResourceInfo)
+ *  RCP resources   Resources page: User ID = RCPINC\<e-mail name>, else the resource already linked to the user
+ *                  (RCPTime2026 navPermissions.fetchResourceInfo – the same rule and data)
  */
 export interface NavJob { jobNo: string; description: string; status: string; isActive: boolean; customerNo: string; customerName: string; corporationNo: string; corporationName: string; opportunityNo: string; jobFolder: string }
-export interface NavTask { jobNo: string; taskNo: string; description: string; taskType: string; isActive: boolean; raw: Record<string, unknown> }
+/** taskType = the task line's Sub-Service Code; taskTypeName = its name. */
+export interface NavTask { jobNo: string; taskNo: string; description: string; taskType: string; taskTypeName: string; isActive: boolean }
 export interface NavTeamMember { jobNo: string; resourceNo: string; role: 'executive' | 'director' | 'project_manager' | 'opportunity_team'; name: string; email: string }
 export interface NavContact { contactNo: string; name: string; email: string; companyName: string; jobTitle: string; phone: string }
-export interface NavResource { resourceNo: string; name: string; email: string }
+export interface NavResource { resourceNo: string; name: string; userId: string; byResourceNo?: boolean }
 
 export interface NavSource {
   jobs(): Promise<NavJob[]>;
@@ -27,12 +31,14 @@ export interface NavSource {
   jobContacts(jobNo: string): Promise<NavContact[]>;
   /** The jobs on whose contact list a contact with this e-mail address is (client access). */
   jobsForContactEmail(email: string): Promise<{ jobNo: string; contactNo: string }[]>;
-  resourceByEmail(email: string): Promise<NavResource | null>;
+  /** RCPTime2026's rule: the Resource whose User ID is <domain>\\<e-mail name>; when none has it, the resource already
+   *  linked to this person (knownResourceNo – an alias sign-in address, or set by an administrator). */
+  resourceFor(email: string, knownResourceNo?: string | null): Promise<NavResource | null>;
 }
 
 const ROLE: Record<string, NavTeamMember['role']> = { EXECUTIVE: 'executive', DIRECTOR: 'director', PROJECTMANAGER: 'project_manager', PM: 'project_manager', OPPORTUNITYTEAM: 'opportunity_team', OPPTEAM: 'opportunity_team' };
 
-/** DOMAIN\\name → name@<first RCP e-mail domain> (how RCPTime matches a resource's Windows user to the sign-in). */
+/** DOMAIN\\name → name@<first RCP e-mail domain> (RCPTime2026 navEmailOf: a resource's User ID as an e-mail address). */
 export function emailFromUserId(userId: string): string {
   const name = String(userId || '').split('\\').pop()?.trim() || '';
   return name && config.rcpDomains[0] ? `${name}@${config.rcpDomains[0]}`.toLowerCase() : '';
@@ -47,10 +53,13 @@ const apiNav: NavSource = {
     })).filter((j) => j.jobNo);
   },
   async tasks() {
-    return (await tvf('RCPTimeJobTaskList')).map((t) => ({
-      jobNo: pick(t, ['JobNo']), taskNo: pick(t, ['JobTaskNo']), description: pick(t, ['JobTaskDescription']),
-      taskType: pick(t, ['JobTaskType']), isActive: bool(pick(t, ['JobTaskActive']) || '1'), raw: t,
-    })).filter((t) => t.jobNo && t.taskNo);
+    const [list, sub] = await Promise.all([tvf('RCPTimeJobTaskList'), tvf('RCPPortalJobTaskSubService')]);
+    const subs = new Map(sub.map((s) => [`${pick(s, ['JobNo'])}|${pick(s, ['JobTaskNo'])}`, { code: pick(s, ['SubServiceCode']), name: pick(s, ['SubServiceName']) }]));
+    return list.map((t) => {
+      const jobNo = pick(t, ['JobNo']), taskNo = pick(t, ['JobTaskNo']);
+      const s = subs.get(`${jobNo}|${taskNo}`);
+      return { jobNo, taskNo, description: pick(t, ['JobTaskDescription']), taskType: s?.code || '', taskTypeName: s?.name || '', isActive: bool(pick(t, ['JobTaskActive']) || '1') };
+    }).filter((t) => t.jobNo && t.taskNo);
   },
   async team() {
     return (await tvf('RCPPortalJobTeam')).map((r) => ({
@@ -66,12 +75,13 @@ const apiNav: NavSource = {
   async jobsForContactEmail(email) {
     return (await tvf('RCPPortalContactJobs', [email.toLowerCase()])).map((r) => ({ jobNo: pick(r, ['JobNo']), contactNo: pick(r, ['ContactNo']) })).filter((r) => r.jobNo && r.contactNo);
   },
-  async resourceByEmail(email) {
+  async resourceFor(email, knownResourceNo) {
     const name = String(email || '').split('@')[0];
-    if (!name) return null;
-    const recs = await page('Resources', [{ Field: 'User_ID', Criteria: `${config.nav.domainPrefix}\\${name}` }]);
+    let recs = name ? await page('Resources', [{ Field: 'User_ID', Criteria: `${config.nav.domainPrefix}\\${name}` }]) : [];
+    let byResourceNo = false;
+    if (!recs.length && knownResourceNo) { recs = await page('Resources', [{ Field: 'No', Criteria: String(knownResourceNo) }]); byResourceNo = recs.length > 0; }
     const r = recs[0];
-    return r ? { resourceNo: pick(r, ['No', 'No_']), name: pick(r, ['Name']), email: email.toLowerCase() } : null;
+    return r ? { resourceNo: pick(r, ['No', 'No_']), name: pick(r, ['Name']), userId: pick(r, ['User_ID']), byResourceNo } : null;
   },
 };
 

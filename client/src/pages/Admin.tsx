@@ -73,7 +73,7 @@ function Users() {
       <p className="small muted">People appear here when they first sign in. RCP users' job access comes from Navision; clients' access is turned on per job contact by the job team.</p>
       <input placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
       {!rows ? 'Loading…' : <table className="t"><thead><tr><th>User</th><th>Kind</th><th>Navision resource</th><th>Last sign-in</th><th>Admin</th><th>Active</th><th /></tr></thead><tbody>
-        {rows.map((u) => <tr key={u.id}><td>{u.name}<div className="small muted">{u.email}</div></td><td>{u.kind}</td><td>{u.resourceNo}</td><td className="small">{fmtDateTime(u.lastLoginAt)}</td>
+        {rows.map((u) => <tr key={u.id}><td>{u.name}<div className="small muted">{u.email}</div></td><td>{u.kind}</td><td>{u.kind === 'rcp' ? <input className="small" style={{ width: 90 }} defaultValue={u.resourceNo || ''} aria-label="Navision resource no." title="Found by User ID (RCPINC\\name) at sign-in, as in RCPTime. Enter it for a person whose sign-in address is not their Navision User ID." onBlur={(e) => e.target.value.trim() !== (u.resourceNo || '') && upd(u, { resourceNo: e.target.value.trim() })} /> : ''}</td><td className="small">{fmtDateTime(u.lastLoginAt)}</td>
           <td>{u.kind === 'rcp' && <input type="checkbox" checked={u.isAdmin} onChange={(e) => upd(u, { isAdmin: e.target.checked })} aria-label="Administrator" />}</td>
           <td><input type="checkbox" checked={u.isActive} onChange={(e) => upd(u, { isActive: e.target.checked })} aria-label="Active" /></td>
           <td>{u.isActive && <button className="small" onClick={() => startEmulation(u)} title="See the portal as this user (logged)">Emulate</button>}</td></tr>)}

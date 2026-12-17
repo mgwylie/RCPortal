@@ -9,7 +9,7 @@
   Administrators can see every job, and that access is logged (`ADMINS_SEE_ALL_JOBS`).
 - **Clients** sign in with their own company's Microsoft account or with a one-time e-mailed link (20 minutes, single use). A client sees a job only when **both** of these hold:
   - they are on its Navision contact list
-  - an RCP user has turned their portal access on
+  - an RCP user has turned their portal access on (it is off until then)
 
   Clients never see:
   - RCP-only activities or RCP-only worksheet items
@@ -18,7 +18,7 @@
   - SharePoint
 - **Worksheet links** open one worksheet only. They expire when it is submitted, when they are revoked, or after `WORKSHEET_LINK_DAYS`. The token is 256-bit random and stored only as a SHA-256 hash.
 - **Outlook add-in:** the Office SSO token's audience and tenant are verified (RCP's tenant only). It is exchanged on-behalf-of for Graph access, so the add-in acts with the user's own rights.
-- **CrawfishDimple PHMSA routes** run behind RCPortal's sign-in. Administrative PHMSA functions require an RCPortal administrator, behind a path whitelist. Operator-scoped filings are limited to operator IDs linked to a job the user can see.
+- **CrawfishDimple PHMSA routes** run behind RCPortal's sign-in. Administrative PHMSA functions require an RCPortal administrator, and only CrawfishDimple's PHMSA endpoints are exposed (its own administration endpoints, part of the same shared code, are filtered out). RCPortal has no connection to the CrawfishDimple application or its database. Operator-scoped filings are limited to operator IDs linked to a job the user can see.
 
 ## Files
 

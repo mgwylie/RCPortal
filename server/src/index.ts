@@ -26,12 +26,11 @@ for (let attempt = 1; ; attempt++) {
   try {
     await runMigrations(db);
     await seedWorkflows();
-    if (config.phmsaDb.mode === 'owned') {
-      const cdDb = (await cd<any>('db/knex.js')).db;
-      await (await cd<any>('db/migrations.js')).runMigrations(cdDb);
-      await (await cd<any>('services/explorer.js')).seedReports();
-      void (await cd<any>('services/explorerChoices.js')).ensureChoices().catch((e: any) => console.error('[explorer] choices', e));
-    }
+    // RCPortal's own PHMSA database: CrawfishDimple's schema (shared code), migrated here.
+    const cdDb = (await cd<any>('db/knex.js')).db;
+    await (await cd<any>('db/migrations.js')).runMigrations(cdDb);
+    await (await cd<any>('services/explorer.js')).seedReports();
+    void (await cd<any>('services/explorerChoices.js')).ensureChoices().catch((e: any) => console.error('[explorer] choices', e));
     break;
   } catch (e: any) {
     const msg = String(e?.message || e);
@@ -44,4 +43,4 @@ for (let attempt = 1; ; attempt++) {
   }
 }
 if (config.schedulers) startSchedulers();
-(await createApp()).listen(config.port, () => console.log(`RCPortal ${config.environment} build ${config.build.number} listening on ${config.port} (auth=${config.authMode}, db=${config.db.client}, phmsa=${config.phmsaDb.mode}, nav=${config.nav.mode}, sharepoint=${config.sharePointMode}, storage=${config.storage.kind}, scan=${config.scanMode}, mail=${config.mail.provider})`));
+(await createApp()).listen(config.port, () => console.log(`RCPortal ${config.environment} build ${config.build.number} listening on ${config.port} (auth=${config.authMode}, db=${config.db.client}, nav=${config.nav.mode}, sharepoint=${config.sharePointMode}, storage=${config.storage.kind}, scan=${config.scanMode}, mail=${config.mail.provider})`));

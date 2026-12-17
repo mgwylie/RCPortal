@@ -30,7 +30,7 @@ export async function cdUserId(email: string, name: string): Promise<number | nu
   if (cdIds.has(key)) return cdIds.get(key)!;
   const { db } = await cd<any>('db/knex.js');
   let u = await db('users').where({ email: key }).first();
-  if (!u && config.phmsaDb.mode === 'owned') {
+  if (!u) {
     await db('users').insert({ email: key, display_name: name, is_admin: false, is_active: true, created_at: new Date() });
     u = await db('users').where({ email: key }).first();
   }
@@ -42,7 +42,13 @@ const asCdUser = ah(async (req, _res, next) => {
   next();
 });
 
-/** Only these paths of CrawfishDimple's admin router are reachable through RCPortal. */
+/**
+ * CrawfishDimple's source code (built into RCPortal – there is no connection to the CrawfishDimple application) keeps
+ * its PHMSA download/import endpoints in the same Express router as its own administration (its users, operators,
+ * assessment workflows, …). RCPortal mounts that router for its PHMSA admin page, so only the PHMSA paths may reach
+ * it; everything else under /api/admin is RCPortal's own. Removing this filter needs a change in CrawfishDimple's
+ * repository: export the PHMSA endpoints as their own router (see docs/DESIGN.md §6).
+ */
 const CD_ADMIN_PATHS = [/^\/phmsa(\/|$)/, /^\/jobs\/\d+$/];
 let cdAdmin: Router | null = null;
 let cdExplorer: Router | null = null;

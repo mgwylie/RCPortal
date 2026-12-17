@@ -82,7 +82,7 @@ foreach ($envName in $Environment) {
             location = @{ value = $Location }; environmentName = @{ value = $envName }
             appName = @{ value = $n.AppName }; planName = @{ value = $n.PlanName }; appServiceSku = @{ value = $AppServiceSku[$envName] }
             existingPlanId = @{ value = $existingPlanId }; sqlServerName = @{ value = $n.SqlServerName }
-            sqlDatabaseName = @{ value = $n.SqlDatabaseName }; phmsaDbMode = @{ value = $PhmsaDbMode }; phmsaDatabaseName = @{ value = $n.PhmsaDatabaseName }
+            sqlDatabaseName = @{ value = $n.SqlDatabaseName }; phmsaDatabaseName = @{ value = $n.PhmsaDatabaseName }
             storageAccountName = @{ value = $n.StorageAccountName }; keyVaultName = @{ value = $n.KeyVaultName }
             deployIdentityName = @{ value = $n.DeployIdentityName }; deployerObjectId = @{ value = $me.id }
             sqlEntraAdminLogin = @{ value = $me.userPrincipalName }; sqlEntraAdminObjectId = @{ value = $me.id }
@@ -124,7 +124,7 @@ ALTER ROLE db_datareader ADD MEMBER [$($n.AppName)];
 ALTER ROLE db_datawriter ADD MEMBER [$($n.AppName)];
 ALTER ROLE db_ddladmin  ADD MEMBER [$($n.AppName)];
 "@
-    $dbs = @($n.SqlDatabaseName) + $(if ($PhmsaDbMode -eq 'owned') { @($n.PhmsaDatabaseName) } else { @() })
+    $dbs = @($n.SqlDatabaseName, $n.PhmsaDatabaseName)
     if (-not ('System.Data.SqlClient.SqlConnection' -as [type])) { try { Add-Type -AssemblyName System.Data.SqlClient } catch { } }
     if (-not ('System.Data.SqlClient.SqlConnection' -as [type])) {
         Write-Warn "No SQL client in this PowerShell: run infra/grant-sql-access.sql in $($dbs -join ' and ') (Azure portal › Query editor) with web app $($n.AppName), object id $principalId."

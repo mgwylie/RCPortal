@@ -260,3 +260,29 @@ test('Navision: a resource\'s Windows user (DOMAIN\\name) matches the RCP sign-i
   assert.equal(emailFromUserId('jdoe'), 'jdoe@rcp.com');
   assert.equal(emailFromUserId(''), '');
 });
+
+test('RCP staff are matched to Navision as in RCPTime: User ID first, else the resource an administrator linked', async () => {
+  await start();
+  const admin = await login('admin@rcp.com');
+  // an alias sign-in address whose name is not a Navision User ID: no resource, no jobs
+  const alias = await login('pat.manager@rcp.com');
+  assert.equal((await alias.get('/api/jobs')).data.length, 0);
+  const users = (await admin.get('/api/admin/users?q=pat.manager')).data;
+  const u = users.find((x: any) => x.email === 'pat.manager@rcp.com');
+  assert.equal(u.resourceNo, null);
+  assert.equal((await admin.put(`/api/admin/users/${u.id}`, { resourceNo: 'R999' })).status, 400); // not in Navision
+  assert.equal((await admin.put(`/api/admin/users/${u.id}`, { resourceNo: 'R001' })).status, 200);
+  // next sign-in: the User ID lookup finds nothing, so the linked resource is kept (RCPTime's fallback)
+  const again = await login('pat.manager@rcp.com');
+  assert.ok((await again.get('/api/jobs')).data.some((j: any) => j.jobNo === JOB));
+});
+
+test('task line type = Sub-Service Code (with its name); client contacts have no access until turned on', async () => {
+  await start();
+  const pm = await login('pm@rcp.com');
+  const types = (await pm.get('/api/workflows/task-types')).data;
+  assert.deepEqual(types.find((t: any) => t.code === 'DATA'), { code: 'DATA', name: 'Data collection' });
+  const admin = await login('admin@rcp.com');
+  const contacts = (await admin.get('/api/jobs/26-2001/contacts')).data;
+  assert.ok(Array.isArray(contacts) && contacts.length > 0 && contacts.every((c: any) => c.portalAccess === false));
+});

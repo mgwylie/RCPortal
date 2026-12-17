@@ -55,7 +55,8 @@ export const migrations: { name: string; up: (k: Knex) => Promise<void> }[] = [
         t.string('job_no', 20).notNullable();
         t.string('task_no', 20).notNullable();
         t.string('description', 250);
-        t.string('task_type', 60);
+        t.string('task_type', 60);        // the task line's Sub-Service Code (Navision Job Task field 50008)
+        t.string('task_type_name', 120);  // its name (SUBSERV dimension value)
         t.boolean('is_active').notNullable().defaultTo(true);
         t.primary(['job_no', 'task_no']);
       });

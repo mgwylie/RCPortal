@@ -5,15 +5,16 @@ import { nav } from '../nav/navision.js';
 import { clientJobs } from '../access.js';
 import type { PortalUser } from '../types.js';
 
-/** Creates or updates the user row at sign-in. RCP users are linked to their Navision resource (by User ID). */
+/** Creates or updates the user row at sign-in. RCP users are linked to their Navision resource as in RCPTime2026. */
 export async function upsertUser(email: string, name: string, ids: { oid?: string; tid?: string } = {}) {
   const e = email.toLowerCase();
   const kind = isRcpEmail(e) ? 'rcp' : 'external';
+  const existing = await db('users').where({ email: e }).first();
   let resourceNo: string | null = null;
   if (kind === 'rcp') {
-    try { resourceNo = (await nav.resourceByEmail(e))?.resourceNo ?? null; } catch (err: any) { console.error('[auth] Navision resource lookup failed', err?.message); }
+    // RCPTime2026's rule (navPermissions.fetchResourceInfo): User ID RCPINC\<e-mail name>, else the linked resource.
+    try { resourceNo = (await nav.resourceFor(e, existing?.nav_resource_no))?.resourceNo ?? null; } catch (err: any) { console.error('[auth] Navision resource lookup failed', err?.message); }
   }
-  const existing = await db('users').where({ email: e }).first();
   const row: any = { display_name: name || existing?.display_name || e, kind, last_login_at: new Date() };
   if (ids.oid) row.entra_oid = ids.oid;
   if (ids.tid) row.entra_tid = ids.tid;

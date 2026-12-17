@@ -21,7 +21,7 @@ export function startSchedulers() {
   every('navision', 15 * 60_000, () => syncIfStale());
   every('ticklers', 15 * 60_000, () => runTicklers());
   every('scan', 60_000, () => pollScanResults());
-  if (config.phmsaDb.mode === 'owned' && config.phmsaDb.weeklyImport) {
+  if (config.phmsaDb.weeklyImport) {
     void (async () => {
       const inc = await cd<any>('phmsa/incidents.js');
       const sch = await cd<any>('phmsa/schedule.js');

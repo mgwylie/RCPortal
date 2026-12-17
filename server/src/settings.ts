@@ -7,10 +7,6 @@ export const SETTINGS = {
   clientDataSubfolder: { key: 'clientDataSubfolderName', label: 'Client data subfolder name', def: () => (config.environment === 'production' ? 'Client Portal' : 'Client Portal (TEST)') },
   /** Save each activity's files in its own subfolder ("A123 Title") under the client data subfolder. */
   activitySubfolders: { key: 'activitySubfolders', label: 'One subfolder per activity', def: () => 'true' },
-  /** New job contacts have portal access until an RCP user turns it off (false = must be turned on). */
-  contactAccessDefault: { key: 'contactAccessDefault', label: 'Job contacts have portal access unless turned off', def: () => 'false' },
-  /** Which Navision job task field is the "task line type" workflows attach to. */
-  taskTypeField: { key: 'taskTypeField', label: 'Job task field used as task line type', def: () => 'TaskType' },
   /** Days a worksheet is due after it is sent when its workflow does not say. */
   defaultDueDays: { key: 'defaultDueDays', label: 'Default days to respond', def: () => '14' },
   /** Text added to the end of every automated e-mail. */

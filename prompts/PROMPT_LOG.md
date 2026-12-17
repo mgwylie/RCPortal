@@ -24,10 +24,15 @@ The requests that shaped RCPortal, summarised. The full requirements text is kep
    - new Navision TVFs bracket every column
    - changes to existing objects use ALTER
    - writes go only through Codeunit 50001 (RCPortal writes nothing)
+4. Answers to the open questions:
+   - **Sub-Service Code is the task line type.**
+   - **Match RCP staff with the same logic and data as RCPTime2026.**
+   - **No client access until an RCP user enables it.**
+   - **RCPortal will not connect to CrawfishDimple in production.** The shared-PHMSA-database option was removed, and the admin-route filter was explained (it is about shared source code, not system-to-system calls).
 
 Decisions taken without asking (open questions are listed in docs/DESIGN.md §8):
 - **PHMSA code is shared**, not copied. A pinned CrawfishDimple commit is fetched at build time, with adapters at run time.
 - **Shared mailbox through Graph** is used for automated e-mail, restricted by Exchange RBAC for Applications. Azure Communication Services is the alternative.
 - **Defender for Storage malware scanning** handles virus scanning.
 - **Separate test and production Azure resources** are built from one Bicep template. Production deployments need GitHub environment approval.
-- **Navision access is read-only**, through three new TVFs.
+- **Navision access is read-only**, through four new TVFs.

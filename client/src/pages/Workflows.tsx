@@ -93,7 +93,7 @@ export function WorkflowEdit() {
   const [w, setW] = useState<any>(null);
   const [def, setDef] = useState<any>(null);
   const [types, setTypes] = useState<string[]>([]);
-  const [allTypes, setAllTypes] = useState<string[]>([]);
+  const [allTypes, setAllTypes] = useState<{ code: string; name: string }[]>([]);
   const [issues, setIssues] = useState<any[]>([]);
   const [dirty, setDirty] = useState(false);
   const load = () => api.get(`/api/workflows/${id}`).then((x) => { setW(x); setDef(x.definition); setTypes(x.taskTypes); setDirty(false); });
@@ -120,9 +120,9 @@ export function WorkflowEdit() {
             </>}
           </div>
         </div>
-        <div style={{ marginTop: '.75rem' }}><label>Task line types this workflow is suggested for</label>
-          <div className="row">{[...new Set([...allTypes, ...types])].map((t) => <label key={t} className="row small" style={{ fontWeight: 400 }}><input type="checkbox" disabled={!admin} checked={types.includes(t)} onChange={(e) => { setTypes(e.target.checked ? [...types, t] : types.filter((x) => x !== t)); setDirty(true); }} />{t}</label>)}
-            {admin && <input placeholder="add a type" style={{ width: 140 }} onKeyDown={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (e.key === 'Enter' && v) { setTypes([...types, v]); (e.target as HTMLInputElement).value = ''; setDirty(true); } }} />}</div></div>
+        <div style={{ marginTop: '.75rem' }}><label>Sub-services (task line types) this workflow is suggested for</label>
+          <div className="row">{[...new Set([...allTypes.map((a) => a.code), ...types])].map((t) => <label key={t} className="row small" style={{ fontWeight: 400 }} title={t}><input type="checkbox" disabled={!admin} checked={types.includes(t)} onChange={(e) => { setTypes(e.target.checked ? [...types, t] : types.filter((x) => x !== t)); setDirty(true); }} />{t}{allTypes.find((a) => a.code === t)?.name ? ` – ${allTypes.find((a) => a.code === t)!.name}` : ''}</label>)}
+            {admin && <input placeholder="add a sub-service code" style={{ width: 140 }} onKeyDown={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (e.key === 'Enter' && v) { setTypes([...types, v]); (e.target as HTMLInputElement).value = ''; setDirty(true); } }} />}</div></div>
       </div>
       {issues.length > 0 && <div className="alert err"><strong>Problems:</strong><ul>{issues.map((i, k) => <li key={k}><span className="mono">{i.path}</span>: {i.message}</li>)}</ul></div>}
       <div className="card">{admin ? <DefinitionEditor full def={def} onChange={(d) => { setDef(d); setDirty(true); }} /> : <pre className="mono" style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(def, null, 2)}</pre>}</div>

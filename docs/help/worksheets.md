@@ -7,7 +7,7 @@ audience: rcp
 
 ## Creating and sending a worksheet
 
-1. On the job, choose **New request from workflow**. Pick a task; the workflows suggested for that task's type are listed first.
+1. On the job, choose **New request from workflow**. Pick a task; the workflows for that task line's sub-service are listed first.
 2. The worksheet starts as a **draft**. Clients cannot see drafts.
 3. **Edit questions** changes the questions of this worksheet only. The workflow template is not affected.
 4. **Send from my mailbox** e-mails the client contacts you choose from your own Outlook. The e-mail appears in your Sent Items. Alternatively, **Unique links › Create link** makes a link that opens only this worksheet, for someone who does not sign in. **Revoke** a link to stop it working.

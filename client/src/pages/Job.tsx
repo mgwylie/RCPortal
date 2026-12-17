@@ -133,7 +133,7 @@ function NewWorksheet({ job, onClose }: { job: any; onClose: () => void }) {
       <div className="stack">
         <div><label>Task</label><select value={taskNo} onChange={(e) => setTaskNo(e.target.value)}><option value="">General (whole job)</option>{job.tasks.map((t: any) => <option key={t.taskNo} value={t.taskNo}>{t.taskNo} {t.description}{t.taskType ? ` [${t.taskType}]` : ''}</option>)}</select></div>
         <div><label>Workflow</label><select value={wf} onChange={(e) => setWf(Number(e.target.value) || '')}><option value="">Choose…</option>
-          {wfs.some((w) => w.suggested) && <optgroup label="For this task type">{wfs.filter((w) => w.suggested).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</optgroup>}
+          {wfs.some((w) => w.suggested) && <optgroup label="For this sub-service">{wfs.filter((w) => w.suggested).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</optgroup>}
           <optgroup label="All workflows">{wfs.filter((w) => !w.suggested).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</optgroup></select>
           {wf && <p className="small muted">{wfs.find((w) => w.id === wf)?.description}</p>}</div>
         <div><label>Title (optional)</label><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The workflow's title" /></div>
@@ -156,7 +156,7 @@ function Contacts({ job }: { job: any }) {
       {!rows ? 'Loading…' : !rows.length ? <p className="muted">No contacts on this job in Navision.</p> : (
         <table className="t"><thead><tr><th>Contact</th><th>E-mail</th><th>Company</th><th>Last sign-in</th><th>Portal access</th></tr></thead><tbody>
           {rows.map((c) => <tr key={c.contactNo}><td>{c.name}<div className="small muted">{c.contactNo}{c.jobTitle ? ` · ${c.jobTitle}` : ''}</div></td><td>{c.email || <span className="warn-text">no e-mail</span>}</td><td>{c.companyName}</td><td className="small">{fmtDateTime(c.lastSignIn)}</td>
-            <td><button className={`small ${c.portalAccess ? 'primary' : ''}`} disabled={!c.email} onClick={() => toggle(c)}>{c.portalAccess ? 'On' : 'Off'}</button>{!c.explicit && <span className="small muted"> (default)</span>}</td></tr>)}
+            <td><button className={`small ${c.portalAccess ? 'primary' : ''}`} disabled={!c.email} onClick={() => toggle(c)}>{c.portalAccess ? 'On' : 'Off'}</button></td></tr>)}
         </tbody></table>
       )}
     </div>

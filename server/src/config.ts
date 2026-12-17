@@ -63,12 +63,10 @@ export const config = {
   },
 
   /**
-   * The PHMSA database used by the CrawfishDimple PHMSA code. 'shared' = CrawfishDimple's own database (one copy of
-   * the PHMSA data for both applications; CrawfishDimple owns its schema and the weekly import); 'owned' = a database
-   * of RCPortal's own, migrated and imported by RCPortal.
+   * RCPortal's own PHMSA database, used by the PHMSA code it shares with CrawfishDimple (same schema, migrated and
+   * imported weekly by RCPortal). RCPortal never connects to CrawfishDimple's database or application.
    */
   phmsaDb: {
-    mode: (env.PHMSA_DB_MODE || 'owned') as 'owned' | 'shared',
     client: (env.PHMSA_DB_CLIENT || env.DB_CLIENT || 'sqlite') as 'mssql' | 'sqlite',
     sqliteFile: env.PHMSA_SQLITE_FILE || path.resolve('data', 'phmsa.sqlite'),
     mssql: {
@@ -80,8 +78,8 @@ export const config = {
       msiClientId: env.PHMSA_SQL_MSI_CLIENT_ID || env.SQL_MSI_CLIENT_ID || undefined,
       trustServerCertificate: bool(env.SQL_TRUST_SERVER_CERTIFICATE, false),
     },
-    /** Off by default when the database is shared (CrawfishDimple runs the weekly import). */
-    weeklyImport: bool(env.PHMSA_WEEKLY_IMPORT, (env.PHMSA_DB_MODE || 'owned') === 'owned' && env.NODE_ENV !== 'test'),
+    /** The weekly PHMSA download/import (CrawfishDimple's scheduler, run by RCPortal against its own database). */
+    weeklyImport: bool(env.PHMSA_WEEKLY_IMPORT, env.NODE_ENV !== 'test'),
   },
 
   /** Navision API – the same variables (and values) as RCPTime2026 (TimeEntry2026 server/services/navSync.js). */
