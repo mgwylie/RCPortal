@@ -32,6 +32,12 @@ export interface NavSource {
 
 const ROLE: Record<string, NavTeamMember['role']> = { EXECUTIVE: 'executive', DIRECTOR: 'director', PROJECTMANAGER: 'project_manager', PM: 'project_manager', OPPORTUNITYTEAM: 'opportunity_team', OPPTEAM: 'opportunity_team' };
 
+/** DOMAIN\\name → name@<first RCP e-mail domain> (how RCPTime matches a resource's Windows user to the sign-in). */
+export function emailFromUserId(userId: string): string {
+  const name = String(userId || '').split('\\').pop()?.trim() || '';
+  return name && config.rcpDomains[0] ? `${name}@${config.rcpDomains[0]}`.toLowerCase() : '';
+}
+
 const apiNav: NavSource = {
   async jobs() {
     return (await tvf('RCPPortalJobList')).map((j) => ({
@@ -49,7 +55,7 @@ const apiNav: NavSource = {
   async team() {
     return (await tvf('RCPPortalJobTeam')).map((r) => ({
       jobNo: pick(r, ['JobNo']), resourceNo: pick(r, ['ResourceNo']), role: ROLE[pick(r, ['Role']).replace(/[\s_]/g, '').toUpperCase()] ?? 'opportunity_team',
-      name: pick(r, ['ResourceName', 'Name']), email: pick(r, ['Email', 'EMail']).toLowerCase(),
+      name: pick(r, ['ResourceName', 'Name']), email: (pick(r, ['Email', 'EMail']) || emailFromUserId(pick(r, ['UserID', 'User_ID']))).toLowerCase(),
     })).filter((r) => r.jobNo && r.resourceNo);
   },
   async jobContacts(jobNo) {

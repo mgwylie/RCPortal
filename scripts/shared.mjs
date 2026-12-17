@@ -28,13 +28,21 @@ function copyDir(from, to) {
   }
 }
 
+/** "dir/name_*.zip" → the matching files of a local checkout (sparse checkout does this itself for git). */
+function expand(root, p) {
+  if (!p.includes('*')) return [p];
+  const dir = path.dirname(p);
+  const re = new RegExp('^' + path.basename(p).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+  return fs.existsSync(path.join(root, dir)) ? fs.readdirSync(path.join(root, dir)).filter((f) => re.test(f)).map((f) => `${dir}/${f}`) : [];
+}
+
 function fetchShared() {
   const local = process.env.CRAWFISHDIMPLE_DIR;
   fs.rmSync(DEST, { recursive: true, force: true });
   if (local) {
     const head = git(['rev-parse', 'HEAD'], local);
     if (head !== PIN.commit) console.warn(`[shared] ${local} is at ${head}, the pinned commit is ${PIN.commit}`);
-    for (const p of PIN.paths) {
+    for (const p of PIN.paths.flatMap((x) => expand(local, x))) {
       const src = path.join(local, p);
       if (!fs.existsSync(src)) continue;
       if (fs.statSync(src).isDirectory()) copyDir(src, path.join(DEST, p)); else { fs.mkdirSync(path.dirname(path.join(DEST, p)), { recursive: true }); fs.copyFileSync(src, path.join(DEST, p)); }

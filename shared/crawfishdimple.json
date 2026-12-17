@@ -1,6 +1,13 @@
 {
   "repository": "https://github.com/mgwylie/CrawfishDimple.git",
   "commit": "0ff3fa8a8bce6de52c8b841dde4264cfe664a4be",
-  "paths": ["server/src", "server/assets", "server/package.json", "client/src", "docs/help"],
-  "note": "The CrawfishDimple commit whose PHMSA, data-explorer and document-engine code RCPortal runs. Change 'commit' to take a newer CrawfishDimple (npm run shared:fetch && npm run shared:build && npm test). See docs/DESIGN.md §6."
+  "paths": [
+    "server/src",
+    "server/assets",
+    "server/package.json",
+    "client/src",
+    "docs/help",
+    "reference/incident_gas_distribution_*.zip"
+  ],
+  "note": "The CrawfishDimple commit whose PHMSA, data-explorer and document-engine code RCPortal runs. Change 'commit' to take a newer CrawfishDimple (npm run shared:fetch && npm run shared:build && npm test). See docs/DESIGN.md \u00a76."
 }

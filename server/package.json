@@ -5,8 +5,8 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+    "build": "tsc -p . && node -e \"require('fs').copyFileSync('src/phmsa/cdLoader.mjs','dist/phmsa/cdLoader.mjs')\"",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test test/*.test.ts"
@@ -42,5 +42,7 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  }
 }

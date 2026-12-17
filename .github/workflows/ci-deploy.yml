@@ -1,0 +1,101 @@
+name: Build, test and deploy RCPortal
+
+# Every push: build and test. The deployment branch (repository variable AZURE_DEPLOY_BRANCH, e.g. main) is then
+# deployed to the TEST App Service, and – after approval on the "production" GitHub environment (required reviewers) –
+# the same package is deployed to PRODUCTION. Each environment has its own Azure deployment identity (OIDC) that
+# trusts only its own environment. See docs/DEPLOYMENT.md §6.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # OIDC login to Azure
+  contents: read
+
+concurrency:
+  group: rcportal-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the shared CrawfishDimple code (pinned commit)
+        env:
+          # read-only token for mgwylie/CrawfishDimple (fine-grained PAT or GitHub App token: Contents read)
+          SHARED_REPO_TOKEN: ${{ secrets.SHARED_REPO_TOKEN }}
+        run: node scripts/shared.mjs fetch
+      - name: Install
+        run: npm ci
+      - name: Check dependencies for known vulnerabilities (high or critical fail the build)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Build and check the shared code
+        run: |
+          node scripts/shared.mjs build
+          node scripts/shared.mjs check
+      - name: Typecheck
+        run: |
+          npm --workspace server run typecheck
+          npm --workspace client run typecheck
+      - name: Test
+        run: npm test
+      - name: Build deployment package
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rcportal
+          path: deploy/rcportal.zip
+          retention-days: 30
+
+  deploy-test:
+    needs: build
+    if: ${{ vars.AZURE_DEPLOY_BRANCH != '' && github.ref_name == vars.AZURE_DEPLOY_BRANCH }}
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: rcportal }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: rcportal.zip
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://${{ vars.AZURE_WEBAPP_HOST }}/healthz"; then exit 0; fi
+            sleep 10
+          done
+          echo "The test site did not answer /healthz" && exit 1
+
+  deploy-production:
+    needs: deploy-test
+    runs-on: ubuntu-latest
+    environment: production   # protected: required reviewers approve each production deployment
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: rcportal }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          package: rcportal.zip
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "https://${{ vars.AZURE_WEBAPP_HOST }}/healthz"; then exit 0; fi
+            sleep 10
+          done
+          echo "The production site did not answer /healthz" && exit 1

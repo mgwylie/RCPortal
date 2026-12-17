@@ -252,3 +252,11 @@ test('Outlook add-in posts an e-mail to the job (dev token), attached or unattac
   const ext = await fetch(`${base}/api/outlook/jobs`, { headers: { Authorization: 'Bearer dev:jane@bayougas.example' } });
   assert.equal(ext.status, 403, 'RCP accounts only');
 });
+
+test('Navision: a resource\'s Windows user (DOMAIN\\name) matches the RCP sign-in e-mail', async () => {
+  await start();
+  const { emailFromUserId } = await import('../src/nav/navision.js');
+  assert.equal(emailFromUserId('RCPINC\\JSmith'), 'jsmith@rcp.com');
+  assert.equal(emailFromUserId('jdoe'), 'jdoe@rcp.com');
+  assert.equal(emailFromUserId(''), '');
+});
