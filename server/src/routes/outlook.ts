@@ -94,7 +94,7 @@ outlookRouter.get('/jobs/:jobNo/activities', ah(async (req, res) => {
 const fileStamp = (d: string | undefined) => (d ? new Date(d) : new Date()).toISOString().slice(0, 16).replace('T', ' ').replace(':', '');
 
 /**
- * Post the current e-mail. Body: { itemId (REST id), jobNo, mode: 'email' | 'attachments' | 'both', attachmentIds?,
+ * Post the current e-mail. Body: { itemId (REST id), jobNo, mode: 'email' | 'attachments' | 'both', attachmentNames?,
  * taskNo?, activityId?, newActivity?: { title, rcpOnly }, complete?, rcpOnly? }.
  */
 outlookRouter.post('/post', ah(async (req, res) => {
@@ -120,9 +120,9 @@ outlookRouter.post('/post', ah(async (req, res) => {
     if (mode !== 'attachments') eml = Buffer.from(await (await graph(auth, `/me/messages/${id}/$value`, { raw: true })).arrayBuffer());
     if (mode !== 'email' && m.hasAttachments) {
       const list = (await graph(auth, `/me/messages/${id}/attachments?$select=id,name,size,isInline`)).value || [];
-      const wanted = Array.isArray(b.attachmentIds) && b.attachmentIds.length ? new Set(b.attachmentIds.map(String)) : null;
+      const wanted = Array.isArray(b.attachmentNames) && b.attachmentNames.length ? new Set(b.attachmentNames.map(String)) : null;
       for (const x of list) {
-        if (x['@odata.type'] !== '#microsoft.graph.fileAttachment' || x.isInline || (wanted && !wanted.has(x.id))) continue;
+        if (x['@odata.type'] !== '#microsoft.graph.fileAttachment' || x.isInline || (wanted && !wanted.has(x.name))) continue;
         const full = await graph(auth, `/me/messages/${id}/attachments/${encodeURIComponent(x.id)}`);
         if (full.contentBytes) atts.push({ name: full.name, data: Buffer.from(full.contentBytes, 'base64') });
       }

@@ -1,0 +1,4 @@
+export interface User { id: number; email: string; name: string; kind: 'rcp' | 'external'; mode: 'rcp' | 'client'; isAdmin: boolean; resourceNo: string | null; canClientMode: boolean; impersonatedBy?: { id: number; email: string } }
+export interface Me { user: User; environment: string; build: { number: string; builtAt: string | null }; authMode: string; unreadNotifications: number }
+export interface Job { jobNo: string; description: string; customerName: string; corporationNo?: string; corporationName?: string; status?: string; isActive?: boolean; roles?: string[]; openActivities?: number; pendingUploads?: number; waitingForYou?: number }
+export interface Activity { id: number; jobNo: string; taskNo: string | null; scope: string; type: string; title: string; body: string | null; status: string; rcpOnly: boolean; dueDate: string | null; createdAt: string; createdBy: string | null; completedAt: string | null; updatedAt: string; files?: number }

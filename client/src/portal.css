@@ -1,0 +1,33 @@
+/* RCPortal additions to CrawfishDimple's styles (@cd/styles.css). */
+.env-banner { background: #b3261e; color: #fff; text-align: center; font-weight: 600; font-size: .85rem; padding: .2rem; }
+.topbar.client-mode { background: #2f5d50; }
+.mode-switch { display: inline-flex; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; overflow: hidden; }
+.mode-switch button { border: none; border-radius: 0; background: transparent; color: #fff; }
+.mode-switch button.on { background: rgba(255,255,255,.22); font-weight: 600; }
+.tabs { display: flex; gap: .25rem; border-bottom: 1px solid var(--line); margin: 1rem 0; flex-wrap: wrap; }
+.tabs a, .tabs button { border: none; background: none; padding: .5rem .8rem; border-bottom: 3px solid transparent; border-radius: 0; text-decoration: none; color: var(--text); }
+.tabs a.active, .tabs button.active { border-bottom-color: var(--accent); font-weight: 600; }
+.act-row { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: .6rem .2rem; border-bottom: 1px solid var(--line); }
+.act-row:hover { background: #f8fafd; }
+.act-row .meta { font-size: .82rem; color: var(--muted); }
+.rcp-only { border-left: 4px solid var(--accent); background: var(--accent-soft); }
+.rcp-only-badge { background: var(--accent-soft); color: var(--accent); }
+.ws-section { margin-bottom: 1.5rem; }
+.ws-item { margin: .9rem 0; }
+.ws-item .help { font-size: .83rem; color: var(--muted); margin: .1rem 0 .35rem; }
+.ws-item.rcp-item { padding: .5rem; border-radius: 8px; }
+.ws-table { overflow-x: auto; }
+.ws-table table input, .ws-table table select { min-width: 7rem; }
+.req-star { color: var(--err); margin-left: .15rem; }
+.def-item { border: 1px solid var(--line); border-radius: 8px; padding: .6rem; margin: .5rem 0; background: #fbfcfe; }
+.def-section { border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem; margin: .75rem 0; background: #fff; }
+.drop-zone { border: 2px dashed #c9d0dc; border-radius: var(--radius); padding: 1rem; text-align: center; color: var(--muted); }
+.drop-zone.over { border-color: var(--navy-2); background: #eef3fc; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .75rem; }
+.kpis .card { margin: 0; }
+.kpis .n { font-size: 1.6rem; font-weight: 700; color: var(--navy); }
+.login-wrap { max-width: 460px; margin: 4rem auto; }
+.login-wrap .btn, .login-wrap button { width: 100%; justify-content: center; margin: .3rem 0; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { padding: .35rem 0; border-bottom: 1px dashed var(--line); font-size: .86rem; }
+.emulating { background: var(--warn-soft); border-bottom: 1px solid #f2d39a; padding: .5rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }

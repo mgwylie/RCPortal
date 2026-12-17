@@ -18,6 +18,7 @@ import { workflowsRouter } from './routes/workflows.js';
 import { adminRouter, hooksRouter } from './routes/admin.js';
 import { phmsaRouter } from './routes/phmsa.js';
 import { outlookRouter } from './routes/outlook.js';
+import { helpRouter } from './routes/help.js';
 
 /** Accepted values of the X-Requested-With header (CSRF): RCPortal's SPA, and CrawfishDimple's shared components. */
 const SPA_HEADERS = new Set(['RCPortal', 'CrawfishDimple']);
@@ -88,14 +89,10 @@ export async function createApp() {
 
   app.use('/auth', authRouter);
   app.use('/api/public', publicRouter);
+  app.use('/api', helpRouter); // public: the sign-in page links to help
   app.use('/api', phmsaRouter); // /api/admin/phmsa/*, /api/admin/explorer/*, /api/phmsa/*, /api/operators/:scope/*
   app.use('/api', requireUser, jobsRouter, activitiesRouter, worksheetsRouter, workflowsRouter);
   app.use('/api/admin', adminRouter);
-  app.get('/api/help/:page', (req, res, next) => {
-    const f = path.join(config.helpDir, `${String(req.params.page).replace(/[^a-z0-9-]/gi, '')}.md`);
-    if (!fs.existsSync(f)) return next(new HttpError(404, 'Help page not found'));
-    res.type('text/markdown').send(fs.readFileSync(f, 'utf8'));
-  });
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
 
   const addinDist = path.join(config.clientDist, 'addin');

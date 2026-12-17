@@ -15,6 +15,11 @@ import { uploadToItem } from './worksheets.js';
  */
 export const publicRouter = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: config.maxUploadMb * 1024 * 1024, files: 10 } });
+/** What the sign-in page needs before anyone is signed in. */
+publicRouter.get('/info', (_req, res) => {
+  res.json({ environment: config.environment, authMode: config.authMode, microsoft: !!config.entra.clientId, build: config.build });
+});
+
 const who = (l: any) => ({ email: l.email || 'unique-link', mode: 'link' as const });
 
 publicRouter.get('/w/:token', ah(async (req, res) => {
