@@ -1,0 +1,13 @@
+node_modules/
+dist/
+deploy/
+server/data/
+server/public/
+client/dist/
+outlook-addin/dist/
+shared/crawfishdimple/
+*.log
+.env
+.env.*
+!.env.example
+server/build-info.json

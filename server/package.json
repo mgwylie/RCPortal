@@ -1,0 +1,46 @@
+{
+  "name": "rcportal-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@azure/communication-email": "^1.0.0",
+    "@azure/identity": "^4.14.1",
+    "@azure/msal-node": "^7.2.3",
+    "@azure/storage-blob": "^12.34.0",
+    "csv-parse": "^7.0.3",
+    "docx": "^9.16.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-session": "^1.18.2",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3",
+    "handlebars": "^4.7.10",
+    "jsonata": "^2.2.2",
+    "knex": "^3.3.0",
+    "mssql": "^12.8.1",
+    "multer": "^2.5.0",
+    "pdf-lib": "^1.17.1",
+    "pdfmake": "^0.3.15"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.18.2",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.7",
+    "better-sqlite3": "^13.2.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "engines": { "node": ">=22" }
+}
